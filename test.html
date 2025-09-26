@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flags Quiz</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+
+  <div class="flex flex-col items-center gap-6">
+    <div>
+      <img id="flag" src="" alt="flag" class="w-64 h-40 object-cover rounded shadow" />
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <button class="option px-4 py-3 bg-gray-700 rounded hover:bg-gray-600 transition">1)</button>
+      <button class="option px-4 py-3 bg-gray-700 rounded hover:bg-gray-600 transition">2)</button>
+      <button class="option px-4 py-3 bg-gray-700 rounded hover:bg-gray-600 transition">3)</button>
+      <button class="option px-4 py-3 bg-gray-700 rounded hover:bg-gray-600 transition">4)</button>
+    </div>
+
+    <p id="result" class="text-lg font-semibold"></p>
+  </div>
+
+  <script>
+    let apiCountry = "https://flagcdn.com/en/codes.json";
+    let entries = [];
+    let correctName = "";
+
+    async function loadData() {
+      const res = await fetch(apiCountry);
+      const data = await res.json();
+      entries = Object.entries(data);
+      loadFlag(); 
+    }
+
+    function loadFlag() {
+      let [code, name] = entries[Math.floor(Math.random() * entries.length)];
+      correctName = name;
+
+      document.querySelector("#flag").src = `https://flagcdn.com/w320/${code}.png`;
+      document.querySelector("#flag").alt = name;
+
+      let wrongOptions = [];
+      while (wrongOptions.length < 3) {
+        let randomName = entries[Math.floor(Math.random() * entries.length)][1];
+        if (randomName !== correctName && !wrongOptions.includes(randomName)) {
+          wrongOptions.push(randomName);
+        }
+      }
+
+      let options = [...wrongOptions, correctName].sort(() => Math.random() - 0.5);
+
+      document.querySelectorAll(".option").forEach((btn, i) => {
+        btn.textContent = options[i];
+        btn.className = "option px-4 py-3 bg-gray-700 rounded hover:bg-gray-600 transition";
+        btn.onclick = () => checkAnswer(btn);
+      });
+
+      document.querySelector("#result").textContent = ""; 
+    }
+
+    function checkAnswer(btn) {
+      let result = document.querySelector("#result");
+      if (btn.textContent === correctName) {
+        btn.classList.replace("bg-gray-700", "bg-green-600");
+        result.textContent = "✅ Togri!";
+        result.className = "text-green-400 font-bold";
+      } else {
+        btn.classList.replace("bg-gray-700", "bg-red-600");
+        result.textContent = `❌ Notogri! Togri javob: ${correctName}`;
+        result.className = "text-red-400 font-bold";
+      }
+
+      setTimeout(loadFlag, 2000);
+    }
+
+    loadData();
+  </script>
+  
+
+</body>
+</html>
